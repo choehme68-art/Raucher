@@ -1,0 +1,590 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Raucher-Kostenrechner & Gesundheitsberater</title>
+    <style>
+        :root {
+            --primary: #2c3e50;
+            --secondary: #e74c3c;
+            --accent: #3498db;
+            --light: #ecf0f1;
+            --dark: #2c3e50;
+            --success: #27ae60;
+            --warning: #f39c12;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background-color: #f5f7fa;
+            color: var(--dark);
+            line-height: 1.6;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        header {
+            background: linear-gradient(135deg, var(--primary), var(--dark));
+            color: white;
+            padding: 2rem 0;
+            text-align: center;
+            border-radius: 0 0 20px 20px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+            margin-bottom: 2rem;
+            position: relative;
+        }
+        
+        .back-link {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            color: white;
+            text-decoration: none;
+            padding: 8px 15px;
+            background-color: rgba(255,255,255,0.2);
+            border-radius: 5px;
+            font-size: 0.9rem;
+            transition: background-color 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+        
+        .back-link:hover {
+            background-color: rgba(255,255,255,0.3);
+        }
+        
+        h1 {
+            font-size: 2.5rem;
+            margin-bottom: 0.5rem;
+        }
+        
+        .subtitle {
+            font-size: 1.2rem;
+            opacity: 0.9;
+        }
+        
+        .disclaimer {
+            background-color: var(--warning);
+            color: white;
+            padding: 10px;
+            border-radius: 5px;
+            margin: 20px 0;
+            text-align: center;
+            font-weight: bold;
+        }
+        
+        .calculator-section {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            margin-bottom: 40px;
+        }
+        
+        @media (max-width: 768px) {
+            .calculator-section {
+                grid-template-columns: 1fr;
+            }
+            
+            .back-link {
+                position: static;
+                display: inline-flex;
+                margin-bottom: 15px;
+                justify-content: center;
+            }
+            
+            header {
+                padding: 1.5rem 0;
+            }
+        }
+        
+        .input-section, .results-section {
+            background: white;
+            padding: 25px;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+        }
+        
+        input, select {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 1rem;
+        }
+        
+        button {
+            background-color: var(--accent);
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: 600;
+            transition: background-color 0.3s;
+            width: 100%;
+        }
+        
+        button:hover {
+            background-color: #2980b9;
+        }
+        
+        .result-card {
+            background: var(--light);
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            border-left: 5px solid var(--accent);
+        }
+        
+        .result-card h3 {
+            color: var(--primary);
+            margin-bottom: 10px;
+        }
+        
+        .money-result {
+            font-size: 2rem;
+            font-weight: bold;
+            color: var(--secondary);
+            margin: 10px 0;
+        }
+        
+        .health-impact {
+            margin-top: 20px;
+        }
+        
+        .health-item {
+            display: flex;
+            align-items: center;
+            margin-bottom: 15px;
+            padding: 10px;
+            background: white;
+            border-radius: 5px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+        }
+        
+        .health-icon {
+            width: 40px;
+            height: 40px;
+            background-color: var(--light);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 15px;
+            color: var(--secondary);
+            font-weight: bold;
+        }
+        
+        .additional-info {
+            margin-top: 40px;
+        }
+        
+        .info-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+        }
+        
+        .info-card {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+        }
+        
+        .info-card h3 {
+            color: var(--primary);
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+        }
+        
+        .info-card h3 i {
+            margin-right: 10px;
+            color: var(--accent);
+        }
+        
+        footer {
+            text-align: center;
+            margin-top: 50px;
+            padding: 20px;
+            background-color: var(--primary);
+            color: white;
+            border-radius: 10px 10px 0 0;
+            position: relative;
+        }
+        
+        .footer-back-link {
+            color: white;
+            text-decoration: none;
+            padding: 8px 15px;
+            background-color: rgba(255,255,255,0.2);
+            border-radius: 5px;
+            font-size: 0.9rem;
+            transition: background-color 0.3s;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            margin-top: 10px;
+        }
+        
+        .footer-back-link:hover {
+            background-color: rgba(255,255,255,0.3);
+        }
+        
+        .progress-container {
+            margin-top: 20px;
+        }
+        
+        .progress-bar {
+            height: 10px;
+            background-color: #e0e0e0;
+            border-radius: 5px;
+            overflow: hidden;
+        }
+        
+        .progress {
+            height: 100%;
+            background-color: var(--success);
+            width: 0%;
+            transition: width 1s ease-in-out;
+        }
+        
+        .timeline {
+            margin-top: 30px;
+        }
+        
+        .timeline-item {
+            display: flex;
+            margin-bottom: 20px;
+            align-items: flex-start;
+        }
+        
+        .timeline-date {
+            min-width: 120px;
+            font-weight: bold;
+            color: var(--accent);
+        }
+        
+        .timeline-content {
+            background: white;
+            padding: 15px;
+            border-radius: 5px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+            flex-grow: 1;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="container">
+            <a href="javascript:history.back()" class="back-link">
+                <span>←</span>
+                <span>Zurück</span>
+            </a>
+            <h1>Raucher-Kostenrechner & Gesundheitsberater</h1>
+            <p class="subtitle">Erfahren Sie, wie sich Ihr Rauchverhalten auf Ihre Finanzen und Gesundheit auswirkt</p>
+        </div>
+    </header>
+    
+    <div class="container">
+        <div class="disclaimer">
+            <p>⚠️ Diese Seite dient der Aufklärung über die Folgen des Rauchens. Der beste Schritt für Ihre Gesundheit ist, mit dem Rauchen aufzuhören.</p>
+        </div>
+        
+        <div class="calculator-section">
+            <div class="input-section">
+                <h2>Ihre Rauchgewohnheiten</h2>
+                <div class="form-group">
+                    <label for="years">Wie lange rauchen Sie bereits? (in Jahren)</label>
+                    <input type="number" id="years" min="0" max="100" value="5">
+                </div>
+                
+                <div class="form-group">
+                    <label for="cigarettes">Wie viele Zigaretten rauchen Sie pro Tag?</label>
+                    <input type="number" id="cigarettes" min="0" max="200" value="10">
+                </div>
+                
+                <div class="form-group">
+                    <label for="price">Preis pro Zigarettenpackung (20 Stück)</label>
+                    <input type="number" id="price" min="0" step="0.01" value="7.00">
+                </div>
+                
+                <button id="calculate-btn">Berechnen</button>
+            </div>
+            
+            <div class="results-section">
+                <h2>Ihre Ergebnisse</h2>
+                
+                <div class="result-card">
+                    <h3>Finanzielle Auswirkungen</h3>
+                    <p>Sie haben bereits ausgegeben:</p>
+                    <div class="money-result" id="money-spent">€0</div>
+                    <p>Das entspricht ungefähr:</p>
+                    <ul>
+                        <li id="comparison-1">-</li>
+                        <li id="comparison-2">-</li>
+                        <li id="comparison-3">-</li>
+                    </ul>
+                </div>
+                
+                <div class="result-card">
+                    <h3>Gesundheitliche Auswirkungen</h3>
+                    <div class="health-impact">
+                        <div class="health-item">
+                            <div class="health-icon">!</div>
+                            <div>
+                                <strong>Gerauchte Zigaretten:</strong>
+                                <span id="total-cigarettes">0</span>
+                            </div>
+                        </div>
+                        
+                        <div class="health-item">
+                            <div class="health-icon">!</div>
+                            <div>
+                                <strong>Erhöhtes Krankheitsrisiko:</strong>
+                                <div id="health-risks">-</div>
+                            </div>
+                        </div>
+                        
+                        <div class="health-item">
+                            <div class="health-icon">!</div>
+                            <div>
+                                <strong>Verkürzte Lebenserwartung:</strong>
+                                <div id="life-expectancy">-</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="progress-container">
+                    <h3>Ihr Fortschritt, wenn Sie heute aufhören</h3>
+                    <p>Nach 1 Jahr ohne Rauchen reduziert sich Ihr Risiko für Herzerkrankungen um 50%</p>
+                    <div class="progress-bar">
+                        <div class="progress" id="health-progress"></div>
+                    </div>
+                    <div id="progress-text" style="margin-top: 10px; text-align: center;"></div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="additional-info">
+            <h2>Weitere Informationen und Tipps</h2>
+            
+            <div class="info-cards">
+                <div class="info-card">
+                    <h3>💰 Finanzielle Vorteile des Aufhörens</h3>
+                    <p>Mit dem Geld, das Sie durch den Rauchstopp sparen, könnten Sie:</p>
+                    <ul>
+                        <li>Jährlich in den Urlaub fahren</li>
+                        <li>Ein neues Hobby finanzieren</li>
+                        <li>Für die Altersvorsorge sparen</li>
+                        <li>Regelmäßig schöne Ausflüge unternehmen</li>
+                    </ul>
+                </div>
+                
+                <div class="info-card">
+                    <h3>❤️ Gesundheitliche Vorteile des Aufhörens</h3>
+                    <p>Ihr Körper beginnt sich sofort zu erholen:</p>
+                    <ul>
+                        <li>Nach 20 Minuten: Puls und Blutdruck normalisieren sich</li>
+                        <li>Nach 12 Stunden: Kohlenmonoxid-Level im Blut sinkt</li>
+                        <li>Nach 2-12 Wochen: Kreislauf und Lungenfunktion verbessern sich</li>
+                        <li>Nach 1 Jahr: Risiko für Herzerkrankungen halbiert sich</li>
+                    </ul>
+                </div>
+                
+                <div class="info-card">
+                    <h3>🚭 Tipps zum Aufhören</h3>
+                    <p>Der Rauchstopp ist eine Herausforderung, aber machbar:</p>
+                    <ul>
+                        <li>Setzen Sie sich ein festes Datum</li>
+                        <li>Suchen Sie sich Unterstützung (Freunde, Familie, Beratungsstellen)</li>
+                        <li>Vermeiden Sie Auslöser-Situationen zunächst</li>
+                        <li>Belohnen Sie sich für erreichte Meilensteine</li>
+                        <li>Bewegen Sie sich regelmäßig</li>
+                    </ul>
+                </div>
+            </div>
+            
+            <div class="timeline">
+                <h3>Zeitstrahl der Erholung nach dem Rauchstopp</h3>
+                
+                <div class="timeline-item">
+                    <div class="timeline-date">20 Minuten</div>
+                    <div class="timeline-content">
+                        <strong>Blutdruck und Puls normalisieren sich</strong>
+                        <p>Ihre Körpertemperatur in Händen und Füßen steigt auf normale Werte.</p>
+                    </div>
+                </div>
+                
+                <div class="timeline-item">
+                    <div class="timeline-date">8 Stunden</div>
+                    <div class="timeline-content">
+                        <strong>Sauerstofflevel im Blut normalisiert sich</strong>
+                        <p>Das giftige Kohlenmonoxid wird aus Ihrem Blut entfernt.</p>
+                    </div>
+                </div>
+                
+                <div class="timeline-item">
+                    <div class="timeline-date">24 Stunden</div>
+                    <div class="timeline-content">
+                        <strong>Risiko für Herzinfarkt sinkt</strong>
+                        <p>Alle Nikotinreste sind aus Ihrem Körper verschwunden.</p>
+                    </div>
+                </div>
+                
+                <div class="timeline-item">
+                    <div class="timeline-date">2 Wochen - 3 Monate</div>
+                    <div class="timeline-content">
+                        <strong>Lungenfunktion verbessert sich</strong>
+                        <p>Ihr Kreislauf stabilisiert sich, Gehen fällt leichter.</p>
+                    </div>
+                </div>
+                
+                <div class="timeline-item">
+                    <div class="timeline-date">1 Jahr</div>
+                    <div class="timeline-content">
+                        <strong>Risiko für Koronare Herzkrankheit halbiert</strong>
+                        <p>Das Risiko sinkt auf die Hälfte im Vergleich zu Rauchern.</p>
+                    </div>
+                </div>
+                
+                <div class="timeline-item">
+                    <div class="timeline-date">5 Jahre</div>
+                    <div class="timeline-content">
+                        <strong>Risiko für Schlaganfall normalisiert sich</strong>
+                        <p>Das Risiko entspricht dem eines Nichtrauchers.</p>
+                    </div>
+                </div>
+                
+                <div class="timeline-item">
+                    <div class="timeline-date">10 Jahre</div>
+                    <div class="timeline-content">
+                        <strong>Risiko für Lungenkrebs halbiert</strong>
+                        <p>Das Risiko ist im Vergleich zu aktiven Rauchern um die Hälfte gesunken.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <footer>
+        <div class="container">
+            <p>Diese Seite dient der Aufklärung über die Folgen des Rauchens. | © 2023 Raucher-Kostenrechner</p>
+            <p>Hilfe beim Rauchstopp: Telefonische Beratung unter 0800 8 31 31 31 (kostenlos)</p>
+            <a href="javascript:history.back()" class="footer-back-link">
+                <span>←</span>
+                <span>Zurück zur vorherigen Seite</span>
+            </a>
+        </div>
+    </footer>
+
+    <script>
+        document.getElementById('calculate-btn').addEventListener('click', calculateResults);
+        
+        function calculateResults() {
+            // Eingaben auslesen
+            const years = parseInt(document.getElementById('years').value) || 0;
+            const cigarettesPerDay = parseInt(document.getElementById('cigarettes').value) || 0;
+            const pricePerPack = parseFloat(document.getElementById('price').value) || 0;
+            
+            // Berechnungen durchführen
+            const cigarettesPerYear = cigarettesPerDay * 365;
+            const totalCigarettes = cigarettesPerYear * years;
+            const packsPerYear = cigarettesPerYear / 20;
+            const moneyPerYear = packsPerYear * pricePerPack;
+            const totalMoney = moneyPerYear * years;
+            
+            // Ergebnisse anzeigen
+            document.getElementById('money-spent').textContent = `€${totalMoney.toLocaleString('de-DE', {minimumFractionDigits: 2, maximumFractionDigits: 2})}`;
+            document.getElementById('total-cigarettes').textContent = totalCigarettes.toLocaleString('de-DE');
+            
+            // Vergleichswerte berechnen
+            const smartphoneCost = 800;
+            const vacationCost = 1500;
+            const carCost = 10000;
+            
+            const smartphones = Math.floor(totalMoney / smartphoneCost);
+            const vacations = Math.floor(totalMoney / vacationCost);
+            const carPercentage = (totalMoney / carCost * 100).toFixed(1);
+            
+            document.getElementById('comparison-1').textContent = `${smartphones} High-End Smartphones`;
+            document.getElementById('comparison-2').textContent = `${vacations} Urlaubsreisen`;
+            document.getElementById('comparison-3').textContent = `${carPercentage}% eines Mittelklassewagens`;
+            
+            // Gesundheitsrisiken berechnen
+            let healthRisks = [];
+            let lifeReduction = 0;
+            
+            if (years >= 5) {
+                healthRisks.push("Erhöhtes Risiko für Herzerkrankungen");
+            }
+            
+            if (years >= 10 || totalCigarettes > 50000) {
+                healthRisks.push("Erhöhtes Risiko für Lungenkrebs");
+                healthRisks.push("Erhöhtes Risiko für Schlaganfall");
+            }
+            
+            if (years >= 15) {
+                healthRisks.push("Erhöhtes Risiko für COPD");
+            }
+            
+            if (cigarettesPerDay > 10) {
+                healthRisks.push("Erhöhtes Risiko für Bluthochdruck");
+            }
+            
+            if (healthRisks.length === 0) {
+                healthRisks.push("Noch geringes Risiko, aber jede Zigarette schadet");
+            }
+            
+            // Lebenserwartung berechnen (vereinfacht)
+            lifeReduction = Math.min(10, (totalCigarettes / 100000) * 10).toFixed(1);
+            
+            document.getElementById('health-risks').innerHTML = healthRisks.map(risk => `<div>• ${risk}</div>`).join('');
+            document.getElementById('life-expectancy').textContent = `Durchschnittlich ${lifeReduction} Jahre kürzere Lebenserwartung`;
+            
+            // Fortschrittsbalken
+            const progressPercentage = Math.min(100, (years / 20) * 100);
+            document.getElementById('health-progress').style.width = `${progressPercentage}%`;
+            
+            let progressText = "";
+            if (years < 5) {
+                progressText = "Ihr Körper kann sich noch gut erholen. Jetzt aufhören bringt maximale Vorteile!";
+            } else if (years < 15) {
+                progressText = "Ihr Körper hat bereits Schaden genommen, kann sich aber noch deutlich erholen.";
+            } else {
+                progressText = "Auch nach vielen Jahren Rauchen bringt ein Rauchstopp noch erhebliche gesundheitliche Vorteile.";
+            }
+            
+            document.getElementById('progress-text').textContent = progressText;
+        }
+        
+        // Initiale Berechnung
+        calculateResults();
+    </script>
+</body>
+</html>
